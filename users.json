@@ -1,0 +1,13 @@
+{
+  "alfiya": {
+    "email": "magicmelodykids@gmail.com",
+    "phone": "8660837858",
+    "password": "scrypt:32768:8:1$F3BG4YvniXrDuA0G$15976472b9ae9e3c805dcc570dece1182e7403527c5bf8991f2668a29d995e9b8b21a1783323e7b8b9bb8059b3646dbcfeb301023a41764417c5fdaa5ca37e93",
+    "created": "2026-04-21T23:16:27.622765"
+  },
+  "reha": {
+    "email": "magicmelodykids@gmail.com",
+    "phone": "8660837858",
+    "password": "8506042ac24d46cef2c8d70d83642aa03969e4ec90d5aafbb8d1fe31b9b72012"
+  }
+}

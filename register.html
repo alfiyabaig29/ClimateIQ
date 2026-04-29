@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ClimateIQ — Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Outfit',sans-serif;background:#141f1a;color:#ddd9cc;
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:24px;overflow:hidden;position:relative;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:linear-gradient(rgba(122,170,138,0.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(122,170,138,0.06) 1px,transparent 1px);
+  background-size:42px 42px;animation:g 22s linear infinite;
+}
+@keyframes g{to{background-position:42px 42px}}
+.o{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.o1{width:440px;height:440px;background:radial-gradient(rgba(122,170,138,0.1),transparent);top:-18%;left:-12%}
+.o2{width:360px;height:360px;background:radial-gradient(rgba(197,188,171,0.08),transparent);bottom:-10%;right:-8%}
+.card{
+  position:relative;z-index:1;width:100%;max-width:390px;
+  background:#1d2d26;border:1px solid rgba(126,170,145,0.22);
+  border-radius:18px;padding:34px 30px 30px;
+  box-shadow:0 12px 40px rgba(0,0,0,0.5);
+  animation:up .42s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.logo{display:flex;align-items:center;gap:11px;margin-bottom:24px}
+.logo-icon{font-size:1.9rem}
+.logo-name{font-size:1.4rem;font-weight:800;letter-spacing:-.4px;background:linear-gradient(120deg,#7aaa8a,#9ec5b0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.logo-tag{font-size:.64rem;color:#526058;font-family:'Courier New',monospace;margin-top:2px;letter-spacing:.3px}
+h2{font-size:1.4rem;font-weight:800;margin-bottom:4px;color:#ddd9cc}
+.desc{font-size:.82rem;color:#8e9e8a;margin-bottom:22px}
+.flash{padding:9px 13px;border-radius:8px;font-size:.79rem;margin-bottom:14px}
+.flash-error{background:rgba(176,88,72,0.13);color:#c07868;border:1px solid rgba(176,88,72,0.25)}
+.flash-success{background:rgba(122,170,138,0.12);color:#7aaa8a;border:1px solid rgba(122,170,138,0.28)}
+form{display:flex;flex-direction:column;gap:13px}
+.field label{display:block;font-size:.73rem;font-weight:700;color:#8e9e8a;margin-bottom:5px;letter-spacing:.2px}
+.opt{font-size:.66rem;color:#526058;font-weight:400}
+.inp{display:flex;align-items:center;gap:9px;background:#284038;border:1px solid rgba(126,170,145,0.18);border-radius:9px;padding:10px 13px;transition:border-color .18s,box-shadow .18s}
+.inp:focus-within{border-color:#7aaa8a;box-shadow:0 0 0 3px rgba(122,170,138,0.12)}
+.inp span{font-size:.9rem;opacity:.65;flex-shrink:0}
+.inp input{flex:1;background:none;border:none;outline:none;color:#ddd9cc;font-family:'Outfit',sans-serif;font-size:.875rem}
+.inp input::placeholder{color:#526058}
+.btn{margin-top:4px;padding:12px;border-radius:9px;border:none;font-family:'Outfit',sans-serif;font-size:.93rem;font-weight:800;background:linear-gradient(135deg,#7aaa8a,#4e7a60);color:#fff;cursor:pointer;box-shadow:0 4px 16px rgba(78,122,96,0.28);transition:transform .14s,box-shadow .18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(78,122,96,0.42)}
+.btn:active{transform:none}
+.sw{text-align:center;margin-top:16px;font-size:.81rem;color:#8e9e8a}
+.sw a{color:#7aaa8a;font-weight:700;text-decoration:none}
+.sw a:hover{text-decoration:underline}
+.glow{position:fixed;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#7aaa8a 35%,#c5bcab 65%,transparent);opacity:.4}
+</style>
+</head>
+<body>
+<div class="o o1"></div><div class="o o2"></div>
+<div class="card">
+  <div class="logo">
+    <span class="logo-icon">🌡️</span>
+    <div>
+      <div class="logo-name">ClimateIQ</div>
+      <div class="logo-tag">Surface Temperature Intelligence</div>
+    </div>
+  </div>
+  <h2>Create account</h2>
+  <p class="desc">Join and start exploring climate data</p>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  <form method="POST">
+    <div class="field">
+      <label>Username</label>
+      <div class="inp"><span>👤</span><input type="text" name="username" placeholder="choose_username" required minlength="3"></div>
+    </div>
+    <div class="field">
+      <label>Email <span class="opt">(optional)</span></label>
+      <div class="inp"><span>📧</span><input type="email" name="email" placeholder="you@example.com"></div>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="inp"><span>🔑</span><input type="password" name="password" placeholder="6+ characters" required minlength="6"></div>
+    </div>
+    <div class="field">
+      <label>Confirm Password</label>
+      <div class="inp"><span>🔒</span><input type="password" name="confirm_password" placeholder="repeat password" required></div>
+    </div>
+    <button type="submit" class="btn">Create Account →</button>
+  </form>
+  <p class="sw">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+</div>
+<div class="glow"></div>
+</body>
+</html>

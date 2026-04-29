@@ -1,0 +1,64 @@
+{
+  "reha": [
+    {
+      "role": "user",
+      "text": "Show trend for Eritrea, The State of",
+      "ts": "2026-04-30T00:16:22.671161"
+    },
+    {
+      "role": "bot",
+      "text": "\ud83d\udcca **Global Stats \u2014 2024:**\n\n\u2022 Mean warming: **2.01\u00b0C**\n\u2022 Hottest: **Svalbard Jan Mayen Islands** \u2014 3.69\u00b0C\n\u2022 Least: **Iceland** \u2014 0.04\u00b0C\n\u2022 Std Dev: **0.67\u00b0C**\n\u2022 **78.3%** of countries above 1.5\u00b0C Paris target \u26a0\ufe0f",
+      "ts": "2026-04-30T00:16:22.730145"
+    },
+    {
+      "role": "user",
+      "text": "Show trend for Congo, Rep. of",
+      "ts": "2026-04-30T00:16:26.309032"
+    },
+    {
+      "role": "bot",
+      "text": "\ud83d\udcc8 **Congo, Rep. of**\n\n\u2022 **1961**: -0.14\u00b0C \u2192 **2024**: 1.25\u00b0C\n\u2022 Total change: **+1.39\u00b0C**\n\u2022 Peak: **1.44\u00b0C** in 2016\n\u2022 Trend: **+0.0230\u00b0C/year**",
+      "ts": "2026-04-30T00:16:26.414586"
+    },
+    {
+      "role": "user",
+      "text": "Show trend for Cook Islands",
+      "ts": "2026-04-30T00:16:28.885018"
+    },
+    {
+      "role": "bot",
+      "text": "\ud83d\udcc8 **Cook Islands**\n\n\u2022 **1961**: 0.11\u00b0C \u2192 **2024**: 0.96\u00b0C\n\u2022 Total change: **+0.85\u00b0C**\n\u2022 Peak: **1.33\u00b0C** in 2017\n\u2022 Trend: **+0.0207\u00b0C/year**",
+      "ts": "2026-04-30T00:16:28.975675"
+    },
+    {
+      "role": "user",
+      "text": "Show trend for Colombia",
+      "ts": "2026-04-30T00:16:30.911273"
+    },
+    {
+      "role": "bot",
+      "text": "\ud83d\udcc8 **Colombia**\n\n\u2022 **1961**: 0.03\u00b0C \u2192 **2024**: 2.03\u00b0C\n\u2022 Total change: **+2.0\u00b0C**\n\u2022 Peak: **2.03\u00b0C** in 2024\n\u2022 Trend: **+0.0251\u00b0C/year**",
+      "ts": "2026-04-30T00:16:31.016157"
+    },
+    {
+      "role": "user",
+      "text": "Show trend for China, P.R.: Macao",
+      "ts": "2026-04-30T00:16:32.464712"
+    },
+    {
+      "role": "bot",
+      "text": "\ud83d\udcc8 **China, P.R.: Macao**\n\n\u2022 **1961**: 0.07\u00b0C \u2192 **2024**: 1.71\u00b0C\n\u2022 Total change: **+1.64\u00b0C**\n\u2022 Peak: **1.80\u00b0C** in 2021\n\u2022 Trend: **+0.0239\u00b0C/year**",
+      "ts": "2026-04-30T00:16:32.568350"
+    },
+    {
+      "role": "user",
+      "text": "Show trend for Cambodia",
+      "ts": "2026-04-30T00:16:35.398562"
+    },
+    {
+      "role": "bot",
+      "text": "\ud83d\udcc8 **Cambodia**\n\n\u2022 **1961**: -0.02\u00b0C \u2192 **2024**: 2.06\u00b0C\n\u2022 Total change: **+2.08\u00b0C**\n\u2022 Peak: **2.06\u00b0C** in 2024\n\u2022 Trend: **+0.0222\u00b0C/year**",
+      "ts": "2026-04-30T00:16:35.484037"
+    }
+  ]
+}

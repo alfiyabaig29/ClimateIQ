@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ClimateIQ — Earth's Temperature Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js" charset="utf-8"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ═══ MODALS ════════════════════════════════════════════════ -->
+<div class="overlay" id="ov-country">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-icon">📈</div>
+      <div><div class="modal-title">Country Trend</div><div class="modal-sub">Pick any country to explore its full history</div></div>
+      <button class="modal-x" onclick="closeOverlay('ov-country')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input class="m-input" id="ct-input" placeholder="e.g. India, Brazil, Germany…" autocomplete="off">
+      <div class="m-sugs" id="ct-sugs"></div>
+    </div>
+    <div class="modal-foot"><span></span><button class="m-btn" id="ct-go">Show Trend →</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-compare">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-icon">🔍</div>
+      <div><div class="modal-title">Compare Countries</div><div class="modal-sub">Select 2–6 countries to compare side by side</div></div>
+      <button class="modal-x" onclick="closeOverlay('ov-compare')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="cmp-tags" id="cmp-tags"></div>
+      <input class="m-input" id="cmp-input" placeholder="Type a country name to add…" autocomplete="off">
+      <div class="m-sugs" id="cmp-sugs"></div>
+    </div>
+    <div class="modal-foot"><span class="modal-count" id="cmp-count">0 selected</span><button class="m-btn" id="cmp-go">Compare →</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-topn">
+  <div class="modal modal-sm">
+    <div class="modal-head"><div class="modal-icon">🏆</div>
+      <div><div class="modal-title">Top Hottest Countries</div><div class="modal-sub">Customize the ranking</div></div>
+      <button class="modal-x" onclick="closeOverlay('ov-topn')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-row">
+        <label class="m-label">Show top</label>
+        <input class="m-num" id="topn-n" type="number" value="10" min="3" max="30">
+        <label class="m-label">countries in year</label>
+        <input class="m-num" id="topn-yr" type="number" value="{{ yn }}" min="{{ y0 }}" max="{{ yn }}">
+      </div>
+    </div>
+    <div class="modal-foot"><span></span><button class="m-btn" id="topn-go">Show Ranking →</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-expand">
+  <div class="modal modal-xl">
+    <div class="modal-head">
+      <div class="modal-title">Expanded Chart</div>
+      <button class="modal-x" onclick="closeOverlay('ov-expand')">✕ Close</button>
+    </div>
+    <div id="chart-expand" style="width:100%;height:72vh;margin-top:8px;"></div>
+  </div>
+</div>
+
+<!-- ═══ SIDEBAR (position:fixed) ══════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo" id="sb-logo-btn" title="Click to collapse sidebar">
+    <span class="sb-logo-icon">🌡️</span>
+    <span class="sb-logo-text">ClimateIQ</span>
+  </div>
+
+  <div class="sb-user">
+    <div class="sb-avatar">{{ username[0].upper() }}</div>
+    <div class="sb-uinfo">
+      <div class="sb-uname">{{ username }}</div>
+      <div class="sb-ustatus"><span class="dot-green"></span> Online</div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="sb-logout" title="Sign out">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+    </a>
+  </div>
+
+  <div class="sb-scroll-area">
+  <div class="sb-section-label">Quick Actions</div>
+  <nav class="sb-nav">
+    <button class="sb-btn" id="qbtn-global"><span class="sb-btn-ico">🌍</span><span class="sb-btn-txt">Global Trend</span></button>
+    <button class="sb-btn sb-btn-modal" data-ov="ov-country"><span class="sb-btn-ico">📈</span><span class="sb-btn-txt">Country Trend</span><span class="sb-btn-arrow">›</span></button>
+    <button class="sb-btn sb-btn-modal" data-ov="ov-compare"><span class="sb-btn-ico">🔍</span><span class="sb-btn-txt">Compare Countries</span><span class="sb-btn-arrow">›</span></button>
+    <button class="sb-btn sb-btn-modal" data-ov="ov-topn"><span class="sb-btn-ico">🏆</span><span class="sb-btn-txt">Top Hottest</span><span class="sb-btn-arrow">›</span></button>
+    <button class="sb-btn" id="qbtn-biggest"><span class="sb-btn-ico">🔥</span><span class="sb-btn-txt">Biggest Change</span></button>
+    <button class="sb-btn" id="qbtn-stats"><span class="sb-btn-ico">📊</span><span class="sb-btn-txt">Statistics</span></button>
+    <button class="sb-btn" id="qbtn-heatmap"><span class="sb-btn-ico">🌡️</span><span class="sb-btn-txt">Heatmap</span></button>
+    <button class="sb-btn" id="qbtn-scatter"><span class="sb-btn-ico">⚡</span><span class="sb-btn-txt">Correlation</span></button>
+  </nav>
+
+  <div class="sb-section-label" style="margin-top:8px">Search Country</div>
+  <div class="sb-search">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" id="sb-search-input" placeholder="Search…" autocomplete="off">
+  </div>
+  <div class="sb-country-list" id="sb-country-list">
+    {% for c in countries %}
+    <div class="sb-country" data-c="{{ c }}">{{ c }}</div>
+    {% endfor %}
+  </div>
+
+  </div><!-- end sb-scroll-area -->
+  <div class="sb-footer">
+    <button class="sb-theme-btn" id="theme-btn"><span id="theme-ico">☀️</span><span id="theme-lbl">Light Mode</span></button>
+    <div class="sb-version">v3 · {{ total }} countries · {{ y0 }}–{{ yn }}</div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN (margin-left = sidebar width, scrolls freely) ════ -->
+<main class="main" id="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="topbar-title">Climate Analysis</span>
+      <span class="topbar-sub">FAO Surface Temperature · {{ y0 }}–{{ yn }} · {{ total }} regions</span>
+    </div>
+    <div class="topbar-kpis">
+      <div class="kpi"><div class="kpi-val" id="kpi-avg">—</div><div class="kpi-lbl">Avg Δ {{ yn }}</div></div>
+      <div class="kpi-div"></div>
+      <div class="kpi"><div class="kpi-val" id="kpi-hottest">—</div><div class="kpi-lbl">Hottest Nation</div></div>
+      <div class="kpi-div"></div>
+      <div class="kpi"><div class="kpi-val" id="kpi-rate">—</div><div class="kpi-lbl">°C per Year</div></div>
+      <div class="kpi-div"></div>
+      <div class="kpi"><div class="kpi-val" id="kpi-above">—</div><div class="kpi-lbl">Above 1.5°C</div></div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" data-tab="chat">💬 Chat &amp; Charts</button>
+    <button class="tab" data-tab="map">🗺️ World Map</button>
+    <button class="tab" data-tab="history">🕒 History</button>
+  </div>
+
+  <!-- ══ CHAT TAB ══ -->
+  <div class="tab-panel active" id="tp-chat">
+    <!-- Chart -->
+    <div class="chart-zone">
+      <div class="chart-header">
+        <div class="chart-header-label"><span></span>Live Chart</div>
+        <div class="chart-header-title" id="chart-header-title">—</div>
+        <button class="expand-fab" id="expand-fab" style="display:none" onclick="openExpand()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          Expand
+        </button>
+      </div>
+      <div class="chart-body">
+        <div class="chart-empty" id="chart-empty">
+          <div class="ce-globe">🌍</div>
+          <div class="ce-title">Your climate chart appears here</div>
+          <div class="ce-sub">Use a Quick Action on the left, or ask anything below</div>
+          <div class="ce-chips">
+            <button class="ce-chip" onclick="doQuery('Show global temperature trend')">🌍 Global Trend</button>
+            <button class="ce-chip" onclick="openOverlay('ov-compare')">🔍 Compare Countries</button>
+            <button class="ce-chip" onclick="doQuery('Show heatmap')">🌡️ Heatmap</button>
+            <button class="ce-chip" onclick="openOverlay('ov-topn')">🏆 Top Hottest</button>
+          </div>
+        </div>
+        <div id="chart-plot" style="width:100%;height:420px;display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Chat (fixed height) -->
+    <div class="chat-area">
+      <div class="chat-area-label"><span></span>Conversation</div>
+      <div class="chat-feed" id="chat-feed">
+        <div class="msg bot">
+          <div class="msg-av">🤖</div>
+          <div class="msg-bbl">
+            <p>👋 Hi <strong>{{ username }}</strong>! I'm <strong>ClimateIQ</strong> — your intelligent climate data analyst.</p>
+            <p>I hold <strong>{{ total }} countries</strong> of surface temperature data from <strong>{{ y0 }}–{{ yn }}</strong>.</p>
+            <div class="welcome-grid">
+              <div class="wcard" onclick="doQuery('Show global temperature trend')"><span>🌍</span>Global 60-year trend</div>
+              <div class="wcard" onclick="openOverlay('ov-country')"><span>📈</span>Any country's history</div>
+              <div class="wcard" onclick="openOverlay('ov-compare')"><span>🔍</span>Compare countries</div>
+              <div class="wcard" onclick="goToTab('map')"><span>🗺️</span>World heat map</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-bar">
+        <button class="chat-clear-btn" id="chat-clear" title="Clear chat">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+        <input class="chat-input" id="chat-input" placeholder="Ask anything — e.g. 'Compare India vs China' or 'Top 5 hottest in 2020'…" autocomplete="off"/>
+        <button class="chat-send" id="chat-send">
+          <svg id="send-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <svg id="spin-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin hidden"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MAP TAB ══ -->
+  <div class="tab-panel" id="tp-map">
+    <div class="map-bar">
+      <div class="map-bar-left">
+        <span class="map-yr-label">Year:</span>
+        <input type="range" id="map-slider" class="map-slider" min="{{ y0 }}" max="{{ yn }}" value="{{ yn }}" step="1">
+        <strong id="map-yr-val" class="map-yr-val">{{ yn }}</strong>
+      </div>
+      <div class="map-bar-right">
+        <button class="map-play-btn" id="map-play">▶ Animate</button>
+        <span class="map-tip">💡 Click any country for details</span>
+      </div>
+    </div>
+    <div id="world-map"></div>
+
+    <!-- Country card — FLOWS NATURALLY below map, page scrolls to reveal it -->
+    <div class="country-card" id="country-card" style="display:none">
+      <div class="cc-head">
+        <span id="cc-flag" class="cc-flag"></span>
+        <div class="cc-head-info">
+          <div class="cc-name" id="cc-name"></div>
+          <div class="cc-yr" id="cc-yr"></div>
+        </div>
+        <div id="cc-rank-badge"></div>
+        <button class="cc-close" onclick="document.getElementById('country-card').style.display='none'">✕</button>
+      </div>
+      <div class="cc-hero" id="cc-hero"></div>
+      <div class="cc-grid" id="cc-grid"></div>
+      <div class="cc-warning" id="cc-warning" style="display:none"></div>
+      <div class="cc-section-label">Decade Averages</div>
+      <div class="cc-decades" id="cc-decades"></div>
+      <div class="cc-trend-row" id="cc-trend-row"></div>
+      <div class="cc-actions">
+        <button class="cc-trend-btn" id="cc-trend-btn">📈 Full Trend in Chat</button>
+        <button class="cc-cmp-btn" id="cc-cmp-btn">🔍 Compare Countries</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ HISTORY TAB ══ -->
+  <div class="tab-panel" id="tp-history">
+    <div class="hist-head">
+      <div class="hist-title">🕒 Query History</div>
+      <button class="hist-clear-btn" id="hist-clear">🗑 Clear History</button>
+    </div>
+    <div class="hist-feed" id="hist-feed"><div class="hist-empty">Loading…</div></div>
+  </div>
+
+</main>
+
+<script>
+const ALL_COUNTRIES = {{ countries|tojson }};
+const Y0 = {{ y0 }};
+const YN = {{ yn }};
+</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
